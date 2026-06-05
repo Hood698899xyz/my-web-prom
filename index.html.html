@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VectorForge AI — Adobe Stock Prompt Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --surface3: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border-hover: rgba(255,255,255,0.15);
+  --text: #f0f0f8;
+  --text-dim: #8888aa;
+  --text-muted: #55556a;
+  --accent: #7c6af7;
+  --accent2: #e06cf0;
+  --accent3: #5dd3f0;
+  --gold: #f0c060;
+  --green: #44e0a0;
+  --red: #f05070;
+  --glow: rgba(124,106,247,0.3);
+  --glow2: rgba(224,108,240,0.2);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Instrument Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --shadow: 0 4px 32px rgba(0,0,0,0.5);
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="light"] {
+  --bg: #f0eff8;
+  --surface: #ffffff;
+  --surface2: #f5f4fc;
+  --surface3: #ebe9f8;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.2);
+  --text: #18181f;
+  --text-dim: #555570;
+  --text-muted: #9999b8;
+  --glow: rgba(124,106,247,0.15);
+  --glow2: rgba(224,108,240,0.1);
+  --shadow: 0 4px 32px rgba(0,0,0,0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+
+/* Ambient background */
+body::before {
+  content: '';
+  position: fixed;
+  top: -20%;
+  left: -10%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(124,106,247,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20%;
+  right: -10%;
+  width: 50%;
+  height: 50%;
+  background: radial-gradient(ellipse, rgba(224,108,240,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Layout */
+.app-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 0 20px var(--glow);
+  flex-shrink: 0;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+
+.theme-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: var(--transition);
+  color: var(--text-dim);
+}
+
+.theme-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px var(--glow);
+  transform: rotate(20deg);
+}
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* Panels */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.panel:hover {
+  border-color: var(--border-hover);
+}
+
+.panel-title {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+}
+
+/* Subject Input */
+.subject-section { margin-bottom: 24px; }
+
+.input-wrapper {
+  position: relative;
+}
+
+.subject-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+  outline: none;
+  transition: var(--transition);
+  resize: none;
+  min-height: 80px;
+}
+
+.subject-input::placeholder { color: var(--text-muted); }
+
+.subject-input:focus {
+  border-color: var(--accent);
+  background: var(--surface3);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+/* Section Labels */
+.section-label {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  margin-top: 20px;
+}
+
+/* Option Grids */
+.options-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.options-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.options-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.options-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+@media (max-width: 600px) {
+  .options-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .options-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Option Chips */
+.option-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dim);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.option-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.option-chip span { position: relative; z-index: 1; }
+.option-chip .icon { display: block; font-size: 18px; margin-bottom: 4px; }
+
+.option-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.option-chip.selected {
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.option-chip.selected::before { opacity: 1; }
+
+/* Color Chips */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .color-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+.color-chip {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: var(--transition);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.color-chip:hover { transform: scale(1.08); }
+.color-chip.selected { border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.4); }
+.color-chip .check { display: none; font-size: 16px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+.color-chip.selected .check { display: block; }
+
+.color-chip[data-color="red"] { background: linear-gradient(135deg,#f05070,#c0304a); }
+.color-chip[data-color="blue"] { background: linear-gradient(135deg,#407af0,#1e4fc0); }
+.color-chip[data-color="green"] { background: linear-gradient(135deg,#44e0a0,#1abc70); }
+.color-chip[data-color="yellow"] { background: linear-gradient(135deg,#f0e040,#d0b820); }
+.color-chip[data-color="orange"] { background: linear-gradient(135deg,#f07040,#d04010); }
+.color-chip[data-color="purple"] { background: linear-gradient(135deg,#9060f0,#5030b0); }
+.color-chip[data-color="black"] { background: linear-gradient(135deg,#333,#111); border: 1px solid rgba(255,255,255,0.1); }
+.color-chip[data-color="white"] { background: linear-gradient(135deg,#fff,#ddd); }
+.color-chip[data-color="white"] .check { color: #333; text-shadow: none; }
+.color-chip[data-color="gold"] { background: linear-gradient(135deg,#f0c060,#c08020); }
+.color-chip[data-color="custom"] {
+  background: conic-gradient(red,yellow,green,cyan,blue,magenta,red);
+  border: 2px solid var(--border);
+}
+
+/* Quality Selector */
+.quality-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.quality-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  user-select: none;
+}
+
+.quality-chip .q-icon { font-size: 20px; margin-bottom: 6px; }
+.quality-chip .q-name { font-size: 12px; font-weight: 600; color: var(--text-dim); display: block; font-family: var(--font-head); }
+.quality-chip .q-desc { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; display: block; }
+
+.quality-chip:hover { border-color: var(--border-hover); }
+
+.quality-chip.selected {
+  border-color: var(--gold);
+  background: rgba(240,192,96,0.08);
+  box-shadow: 0 0 12px rgba(240,192,96,0.2);
+}
+
+.quality-chip.selected .q-name { color: var(--gold); }
+
+/* Generate Button */
+.generate-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: var(--radius);
+  padding: 18px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.05em;
+  position: relative;
+  overflow: hidden;
+  margin-top: 24px;
+  box-shadow: 0 4px 24px var(--glow);
+}
+
+.generate-btn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%) rotate(45deg);
+  transition: transform 0.6s;
+}
+
+.generate-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 36px var(--glow);
+}
+
+.generate-btn:hover::before { transform: translateX(100%) rotate(45deg); }
+.generate-btn:active { transform: translateY(0); }
+
+.generate-btn .btn-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Output Section */
+.output-section { margin-top: 24px; }
+
+.output-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-height: 120px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  position: relative;
+  transition: var(--transition);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-box.has-content {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 24px var(--glow);
+}
+
+.output-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.output-typing {
+  display: inline;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Counters */
+.counters {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
+.counter-item {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.counter-item .count {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Action Buttons */
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 500px) {
+  .action-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+.action-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.action-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.action-btn.accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.action-btn.accent:hover {
+  background: rgba(124,106,247,0.1);
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.action-btn.danger {
+  border-color: rgba(240,80,112,0.3);
+  color: var(--red);
+}
+.action-btn.danger:hover {
+  background: rgba(240,80,112,0.08);
+}
+
+.action-btn.success {
+  border-color: rgba(68,224,160,0.3);
+  color: var(--green);
+}
+.action-btn.success:hover {
+  background: rgba(68,224,160,0.08);
+}
+
+/* Right Sidebar */
+.sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* History */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.history-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.history-item:hover {
+  border-color: var(--border-hover);
+  background: var(--surface3);
+}
+
+.history-preview {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.history-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 8px;
+}
+
+.history-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.history-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: var(--transition);
+  color: var(--text-muted);
+}
+
+.icon-btn:hover { background: var(--surface3); color: var(--text); }
+.icon-btn.fav-active { color: var(--gold); }
+
+/* Favorites */
+.fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fav-item {
+  background: rgba(240,192,96,0.06);
+  border: 1px solid rgba(240,192,96,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.fav-item:hover { border-color: var(--gold); background: rgba(240,192,96,0.1); }
+
+.fav-preview {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.5;
+}
+
+.fav-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.fav-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.empty-state .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+/* Export Row */
+.export-row {
+  display: flex;
+  gap: 8px;
+}
+
+.export-btn {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.export-btn:hover {
+  border-color: var(--accent3);
+  color: var(--accent3);
+  background: rgba(93,211,240,0.06);
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toastIn 0.3s ease forwards;
+  pointer-events: auto;
+  max-width: 280px;
+}
+
+.toast.success { border-color: rgba(68,224,160,0.4); }
+.toast.success .toast-dot { background: var(--green); }
+.toast.error { border-color: rgba(240,80,112,0.4); }
+.toast.error .toast-dot { background: var(--red); }
+.toast.info { border-color: rgba(93,211,240,0.4); }
+.toast.info .toast-dot { background: var(--accent3); }
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(20px); }
+}
+
+/* Custom color picker */
+.custom-color-wrapper {
+  display: none;
+  margin-top: 10px;
+  align-items: center;
+  gap: 10px;
+}
+
+.custom-color-wrapper.visible { display: flex; }
+
+.custom-color-input {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.custom-color-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+/* Section Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tab:hover { color: var(--text-dim); }
+
+.tab.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Keyword tags */
+.keyword-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.kw-tag {
+  background: rgba(124,106,247,0.1);
+  border: 1px solid rgba(124,106,247,0.2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  animation: tagPop 0.2s ease forwards;
+  opacity: 0;
+}
+
+@keyframes tagPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 768px) {
+  header { flex-wrap: wrap; }
+  .logo-sub { display: none; }
+  .badge { display: none; }
+  .app-wrapper { padding: 0 16px 60px; }
+  .panel { padding: 18px; }
+  .quality-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Fade in animation */
+.panel {
+  animation: fadeUp 0.4s ease forwards;
+  opacity: 0;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel:nth-child(1) { animation-delay: 0.05s; }
+.panel:nth-child(2) { animation-delay: 0.1s; }
+.panel:nth-child(3) { animation-delay: 0.15s; }
+
+.sidebar .panel:nth-child(1) { animation-delay: 0.2s; }
+.sidebar .panel:nth-child(2) { animation-delay: 0.25s; }
+.sidebar .panel:nth-child(3) { animation-delay: 0.3s; }
+
+/* Highlight animation for output */
+@keyframes highlightPulse {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 24px var(--glow); }
+}
+
+.output-box.has-content {
+  animation: highlightPulse 0.6s ease;
+}
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">◈</div>
+      <div class="logo-text">
+        <span class="logo-title">VectorForge AI</span>
+        <span class="logo-sub">Adobe Stock Prompt Generator</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge">PRO v2.0</span>
+      <button class="theme-btn" id="themeBtn" title="Toggle Theme">☀️</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- LEFT: Main Builder -->
+    <div class="left-col">
+
+      <div class="panel">
+        <div class="panel-title">Prompt Builder</div>
+
+        <!-- Subject -->
+        <div class="subject-section">
+          <div class="section-label">Subject / Topic</div>
+          <div class="input-wrapper">
+            <textarea
+              class="subject-input"
+              id="subjectInput"
+              placeholder="e.g. A minimalist coffee shop, futuristic city skyline, organic food market..."
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Style -->
+        <div class="section-label">Illustration Style</div>
+        <div class="options-grid cols-4" id="styleGrid">
+          <div class="option-chip" data-val="flat vector">
+            <span class="icon">◻</span>
+            <span>Flat Vector</span>
+          </div>
+          <div class="option-chip" data-val="gradient vector">
+            <span class="icon">◈</span>
+            <span>Gradient</span>
+          </div>
+          <div class="option-chip" data-val="minimal vector">
+            <span class="icon">○</span>
+            <span>Minimal</span>
+          </div>
+          <div class="option-chip" data-val="geometric vector">
+            <span class="icon">◇</span>
+            <span>Geometric</span>
+          </div>
+          <div class="option-chip" data-val="corporate vector">
+            <span class="icon">▣</span>
+            <span>Corporate</span>
+          </div>
+          <div class="option-chip" data-val="line art vector">
+            <span class="icon">╌</span>
+            <span>Line Art</span>
+          </div>
+          <div class="option-chip" data-val="cartoon vector">
+            <span class="icon">◉</span>
+            <span>Cartoon</span>
+          </div>
+          <div class="option-chip" data-val="abstract vector">
+            <span class="icon">⬡</span>
+            <span>Abstract</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Color Theme -->
+        <div class="section-label">Color Theme</div>
+        <div class="color-grid" id="colorGrid">
+          <div class="color-chip" data-color="red" title="Red"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="blue" title="Blue"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="green" title="Green"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="yellow" title="Yellow"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="orange" title="Orange"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="purple" title="Purple"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="black" title="Black"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="white" title="White"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="gold" title="Gold"><span class="check">✓</span></div>
+          <div class="color-chip" data-color="custom" title="Custom Color"><span class="check">✓</span></div>
+        </div>
+        <div class="custom-color-wrapper" id="customColorWrapper">
+          <input type="color" class="custom-color-input" id="customColorInput" value="#ff6b6b">
+          <span class="custom-color-label" id="customColorLabel">#ff6b6b — custom</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Background -->
+        <div class="section-label">Background Style</div>
+        <div class="options-grid cols-4" id="bgGrid">
+          <div class="option-chip" data-val="abstract background">
+            <span class="icon">◌</span>
+            <span>Abstract</span>
+          </div>
+          <div class="option-chip" data-val="grunge texture background">
+            <span class="icon">▨</span>
+            <span>Grunge</span>
+          </div>
+          <div class="option-chip" data-val="flowing wave background">
+            <span class="icon">〜</span>
+            <span>Wave</span>
+          </div>
+          <div class="option-chip" data-val="geometric pattern background">
+            <span class="icon">⬡</span>
+            <span>Geometric</span>
+          </div>
+          <div class="option-chip" data-val="technology circuit background">
+            <span class="icon">⊞</span>
+            <span>Technology</span>
+          </div>
+          <div class="option-chip" data-val="business corporate background">
+            <span class="icon">▤</span>
+            <span>Business</span>
+          </div>
+          <div class="option-chip" data-val="floral botanical background">
+            <span class="icon">✿</span>
+            <span>Floral</span>
+          </div>
+          <div class="option-chip" data-val="clean minimal background">
+            <span class="icon">□</span>
+            <span>Minimal</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Quality -->
+        <div class="section-label">Quality Level</div>
+        <div class="quality-grid" id="qualityGrid">
+          <div class="quality-chip" data-val="standard quality, vector illustration">
+            <div class="q-icon">⬡</div>
+            <span class="q-name">Standard</span>
+            <span class="q-desc">EPS10 ready</span>
+          </div>
+          <div class="quality-chip selected" data-val="premium quality, professional vector illustration, high detail">
+            <div class="q-icon">⬟</div>
+            <span class="q-name">Premium</span>
+            <span class="q-desc">High detail</span>
+          </div>
+          <div class="quality-chip" data-val="Adobe Stock commercial quality, best-seller vector illustration, ultra-detailed, award-winning design">
+            <div class="q-icon">⬠</div>
+            <span class="q-name">Commercial</span>
+            <span class="q-desc">Stock ready</span>
+          </div>
+        </div>
+
+        <!-- Generate -->
+        <button class="generate-btn" id="generateBtn">
+          <div class="btn-content">
+            <span>⚡</span>
+            <span>Generate AI Prompt</span>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Output Section -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-title">Generated Prompt</div>
+
+        <div class="output-box" id="outputBox">
+          <div class="output-placeholder" id="outputPlaceholder">
+            Your AI-generated prompt will appear here. Fill in the options above and click Generate.
+          </div>
+          <div class="output-typing" id="outputText" style="display:none;"></div>
+        </div>
+
+        <div class="counters" id="counters" style="display:none;">
+          <div class="counter-item">📝 <span class="count" id="charCount">0</span> chars</div>
+          <div class="counter-item">💬 <span class="count" id="wordCount">0</span> words</div>
+          <div class="counter-item">🔖 <span class="count" id="kwCount">0</span> keywords</div>
+        </div>
+
+        <div id="keywordTags" class="keyword-preview"></div>
+
+        <div class="action-row" id="actionRow" style="display:none;">
+          <button class="action-btn accent" id="copyPromptBtn">📋 Copy</button>
+          <button class="action-btn success" id="copyAllBtn">📄 Copy All</button>
+          <button class="action-btn" id="favBtn">⭐ Favorite</button>
+          <button class="action-btn danger" id="clearBtn">✕ Clear</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="sidebar">
+
+      <!-- Stats -->
+      <div class="panel">
+        <div class="panel-title">Session Stats</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statGenerated">0</div>
+            <div class="stat-label">Generated</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statFavorites">0</div>
+            <div class="stat-label">Favorites</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCopied">0</div>
+            <div class="stat-label">Copied</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statExported">0</div>
+            <div class="stat-label">Exported</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History & Favorites (Tabbed) -->
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="history">🕐 History</button>
+          <button class="tab" data-tab="favorites">⭐ Favorites</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-history">
+          <div class="history-list" id="historyList">
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              No prompts generated yet
+            </div>
+          </div>
+          <div class="export-row" style="margin-top:12px;">
+            <button class="export-btn" id="exportHistoryBtn">⬇ Export History (TXT)</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-favorites">
+          <div class="fav-list" id="favList">
+            <div class="empty-state">
+              <div class="empty-icon">⭐</div>
+              No favorites saved yet
+            </div>
+          </div>
+          <div class="export-row" style="margin-top:12px;">
+            <button class="export-btn" id="exportFavBtn">⬇ Export Favorites (TXT)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Tips -->
+      <div class="panel">
+        <div class="panel-title">Pro Tips</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;border-left:3px solid var(--accent);">
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;">🎯 Be Specific</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Add context like industry, emotion, or use case to your subject for richer outputs.</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;border-left:3px solid var(--gold);">
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;">💡 Commercial Grade</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Use "Commercial" quality for Adobe Stock submissions to maximize visibility.</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;border-left:3px solid var(--accent3);">
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;">🔄 Mix Styles</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Generate multiple variations with different styles and save the best as favorites.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────
+const state = {
+  selectedStyle: null,
+  selectedColor: null,
+  selectedBg: null,
+  selectedQuality: 'premium quality, professional vector illustration, high detail',
+  currentPrompt: '',
+  history: [],
+  favorites: [],
+  stats: { generated: 0, favorites: 0, copied: 0, exported: 0 },
+  customColor: '#ff6b6b',
+  isGenerating: false
+};
+
+// ─── DOM Refs ────────────────────────────────────────────────
+const subjectInput = document.getElementById('subjectInput');
+const outputBox = document.getElementById('outputBox');
+const outputText = document.getElementById('outputText');
+const outputPlaceholder = document.getElementById('outputPlaceholder');
+const counters = document.getElementById('counters');
+const charCount = document.getElementById('charCount');
+const wordCount = document.getElementById('wordCount');
+const kwCount = document.getElementById('kwCount');
+const actionRow = document.getElementById('actionRow');
+const keywordTags = document.getElementById('keywordTags');
+const historyList = document.getElementById('historyList');
+const favList = document.getElementById('favList');
+const generateBtn = document.getElementById('generateBtn');
+const toastContainer = document.getElementById('toastContainer');
+
+// ─── Theme Toggle ────────────────────────────────────────────
+const themeBtn = document.getElementById('themeBtn');
+let isDark = true;
+
+themeBtn.addEventListener('click', () => {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeBtn.textContent = isDark ? '☀️' : '🌙';
+});
+
+// ─── Tab Navigation ──────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const tabId = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  });
+});
+
+// ─── Option Selection ────────────────────────────────────────
+function makeChipGroup(gridId, stateKey) {
+  document.getElementById(gridId).addEventListener('click', e => {
+    const chip = e.target.closest('.option-chip');
+    if (!chip) return;
+    document.querySelectorAll(`#${gridId} .option-chip`).forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    state[stateKey] = chip.dataset.val;
+  });
+}
+
+makeChipGroup('styleGrid', 'selectedStyle');
+makeChipGroup('bgGrid', 'selectedBg');
+
+document.getElementById('qualityGrid').addEventListener('click', e => {
+  const chip = e.target.closest('.quality-chip');
+  if (!chip) return;
+  document.querySelectorAll('.quality-chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  state.selectedQuality = chip.dataset.val;
+});
+
+// ─── Color Selection ─────────────────────────────────────────
+const colorGrid = document.getElementById('colorGrid');
+const customColorWrapper = document.getElementById('customColorWrapper');
+const customColorInput = document.getElementById('customColorInput');
+const customColorLabel = document.getElementById('customColorLabel');
+
+colorGrid.addEventListener('click', e => {
+  const chip = e.target.closest('.color-chip');
+  if (!chip) return;
+  document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  state.selectedColor = chip.dataset.color;
+  customColorWrapper.classList.toggle('visible', chip.dataset.color === 'custom');
+});
+
+customColorInput.addEventListener('input', () => {
+  state.customColor = customColorInput.value;
+  customColorLabel.textContent = customColorInput.value + ' — custom';
+});
+
+// ─── Prompt Generation ───────────────────────────────────────
+const styleDescriptors = {
+  'flat vector': ['bold flat shapes', 'solid color fills', 'clean crisp edges', 'simplified forms', 'modern flat design'],
+  'gradient vector': ['smooth color gradients', 'vibrant gradient fills', 'dimensional depth', 'color transition effects', 'luminous gradient overlays'],
+  'minimal vector': ['ultra-clean minimal style', 'negative space composition', 'restrained color palette', 'pure elegant forms', 'refined simplicity'],
+  'geometric vector': ['precise geometric shapes', 'angular compositions', 'tessellated patterns', 'mathematical symmetry', 'sharp polygon forms'],
+  'corporate vector': ['professional business aesthetic', 'clean corporate design', 'trustworthy visual language', 'polished executive style', 'refined office-ready design'],
+  'line art vector': ['precise thin linework', 'elegant stroke-based illustration', 'detailed outlines', 'intricate line patterns', 'artistic ink-style lines'],
+  'cartoon vector': ['playful cartoon aesthetic', 'expressive character forms', 'bold outlines', 'fun vibrant style', 'animated illustration feel'],
+  'abstract vector': ['dynamic abstract shapes', 'flowing organic forms', 'experimental composition', 'artistic abstract concept', 'creative non-representational design']
+};
+
+const colorDescriptors = {
+  'red': ['vibrant red palette', 'bold scarlet tones', 'energetic crimson hues'],
+  'blue': ['cool professional blue', 'serene azure tones', 'trustworthy cobalt palette'],
+  'green': ['fresh organic green', 'natural emerald tones', 'eco-conscious verdant palette'],
+  'yellow': ['warm golden yellow', 'optimistic sunny tones', 'bright lemon palette'],
+  'orange': ['warm energetic orange', 'vibrant tangerine tones', 'dynamic amber palette'],
+  'purple': ['rich royal purple', 'luxurious violet tones', 'creative lavender palette'],
+  'black': ['sophisticated monochrome black', 'elegant dark tones', 'premium noir palette'],
+  'white': ['clean crisp white', 'pure minimal tones', 'light airy palette'],
+  'gold': ['luxurious gold accents', 'premium metallic tones', 'opulent gilt palette'],
+  'custom': null
+};
+
+const bgDescriptors = {
+  'abstract background': ['dynamic abstract backdrop', 'layered translucent shapes', 'fluid abstract composition'],
+  'grunge texture background': ['textured grunge surface', 'aged distressed backdrop', 'organic rough texture'],
+  'flowing wave background': ['smooth flowing wave patterns', 'fluid curved lines', 'elegant undulating shapes'],
+  'geometric pattern background': ['structured geometric tessellation', 'repeating polygon pattern', 'precise mathematical backdrop'],
+  'technology circuit background': ['futuristic circuit board pattern', 'digital technology grid', 'tech-inspired linear backdrop'],
+  'business corporate background': ['clean professional business setting', 'corporate environment backdrop', 'formal structured composition'],
+  'floral botanical background': ['lush botanical elements', 'organic floral patterns', 'natural garden-inspired backdrop'],
+  'clean minimal background': ['pure white/light background', 'negative space emphasis', 'isolated on clean backdrop']
+};
+
+const qualityKeywords = {
+  'standard quality, vector illustration': ['EPS10 vector format', 'scalable artwork', 'no text overlay'],
+  'premium quality, professional vector illustration, high detail': ['high-detail premium vector', 'professional EPS10', 'scalable editable vector', 'commercial license ready', 'no text'],
+  'Adobe Stock commercial quality, best-seller vector illustration, ultra-detailed, award-winning design': ['Adobe Stock premium quality', 'best-seller potential', 'ultra-detailed craftsmanship', 'award-winning visual design', 'fully editable EPS10', 'isolated elements', 'no text', 'white background option', 'commercial use licensed']
+};
+
+function pickRandom(arr, n = 2) {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n);
+}
+
+function generatePrompt() {
+  const subject = subjectInput.value.trim();
+  if (!subject) { showToast('Please enter a subject or topic first.', 'error'); return; }
+
+  const parts = [];
+
+  // Subject core
+  parts.push(subject);
+
+  // Style descriptors
+  if (state.selectedStyle && styleDescriptors[state.selectedStyle]) {
+    const styleDescs = pickRandom(styleDescriptors[state.selectedStyle], 2);
+    parts.push(...styleDescs);
+    parts.push(state.selectedStyle);
+  } else if (state.selectedStyle) {
+    parts.push(state.selectedStyle);
+  } else {
+    parts.push('professional vector illustration');
+  }
+
+  // Color descriptors
+  if (state.selectedColor) {
+    if (state.selectedColor === 'custom') {
+      parts.push(`custom color palette ${state.customColor}`, 'harmonious color scheme', 'carefully selected custom tones');
+    } else if (colorDescriptors[state.selectedColor]) {
+      const colorDescs = colorDescriptors[state.selectedColor];
+      parts.push(colorDescs[0], colorDescs[Math.floor(Math.random() * colorDescs.length)]);
+    }
+  }
+
+  // Background
+  if (state.selectedBg && bgDescriptors[state.selectedBg]) {
+    const bgDescs = pickRandom(bgDescriptors[state.selectedBg], 2);
+    parts.push(...bgDescs);
+    parts.push(state.selectedBg);
+  } else if (state.selectedBg) {
+    parts.push(state.selectedBg);
+  }
+
+  // Quality keywords
+  if (qualityKeywords[state.selectedQuality]) {
+    parts.push(...qualityKeywords[state.selectedQuality]);
+  }
+  parts.push(state.selectedQuality);
+
+  // Universal Adobe Stock keywords
+  const stockKeywords = [
+    'clean professional composition',
+    'modern visual style',
+    'balanced layout',
+    'scalable vector graphic',
+    'crisp sharp edges',
+    'visually appealing design'
+  ];
+  parts.push(...pickRandom(stockKeywords, 2));
+
+  // Remove duplicates, clean up
+  const unique = [...new Set(parts.map(p => p.trim()).filter(Boolean))];
+  return unique.join(', ');
+}
+
+// ─── Typing Animation ────────────────────────────────────────
+function typePrompt(text, onComplete) {
+  outputPlaceholder.style.display = 'none';
+  outputText.style.display = 'inline';
+  outputText.innerHTML = '';
+  outputBox.classList.remove('has-content');
+
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  outputText.appendChild(cursor);
+
+  let i = 0;
+  const speed = Math.max(8, Math.min(25, 2000 / text.length));
+
+  function type() {
+    if (i < text.length) {
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      i++;
+      setTimeout(type, speed);
+    } else {
+      cursor.remove();
+      outputBox.classList.add('has-content');
+      if (onComplete) onComplete();
+    }
+  }
+  type();
+}
+
+// ─── Extract keyword tags ────────────────────────────────────
+function extractKeywords(prompt) {
+  const keywords = prompt.split(',').map(k => k.trim()).filter(k => k.length > 3 && k.length < 30);
+  return keywords.slice(0, 12);
+}
+
+function renderKeywordTags(prompt) {
+  keywordTags.innerHTML = '';
+  const keywords = extractKeywords(prompt);
+  keywords.forEach((kw, i) => {
+    const tag = document.createElement('span');
+    tag.className = 'kw-tag';
+    tag.textContent = kw;
+    tag.style.animationDelay = `${i * 0.04}s`;
+    keywordTags.appendChild(tag);
+  });
+}
+
+// ─── Generate Handler ────────────────────────────────────────
+generateBtn.addEventListener('click', () => {
+  if (state.isGenerating) return;
+
+  const prompt = generatePrompt();
+  if (!prompt) return;
+
+  state.isGenerating = true;
+  state.currentPrompt = prompt;
+
+  // Button loading state
+  const btnContent = generateBtn.querySelector('.btn-content');
+  btnContent.innerHTML = '<span class="spinner"></span><span>Generating…</span>';
+  generateBtn.disabled = true;
+
+  setTimeout(() => {
+    typePrompt(prompt, () => {
+      // Update counters
+      charCount.textContent = prompt.length;
+      wordCount.textContent = prompt.split(/\s+/).filter(Boolean).length;
+      kwCount.textContent = extractKeywords(prompt).length;
+      counters.style.display = 'flex';
+      actionRow.style.display = 'grid';
+
+      renderKeywordTags(prompt);
+
+      // Save to history
+      addToHistory(prompt);
+
+      // Update stats
+      state.stats.generated++;
+      updateStats();
+
+      state.isGenerating = false;
+      btnContent.innerHTML = '<span>⚡</span><span>Generate AI Prompt</span>';
+      generateBtn.disabled = false;
+
+      showToast('Prompt generated successfully!', 'success');
+    });
+  }, 300);
+});
+
+// ─── History ─────────────────────────────────────────────────
+function addToHistory(prompt) {
+  const entry = {
+    id: Date.now(),
+    prompt,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: new Date().toLocaleDateString()
+  };
+  state.history.unshift(entry);
+  if (state.history.length > 30) state.history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  if (state.history.length === 0) {
+    historyList.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div>No prompts generated yet</div>';
+    return;
+  }
+
+  historyList.innerHTML = state.history.map(entry => `
+    <div class="history-item" data-id="${entry.id}">
+      <div class="history-preview">${entry.prompt}</div>
+      <div class="history-meta">
+        <span class="history-time">${entry.date} ${entry.time}</span>
+        <div class="history-actions">
+          <button class="icon-btn fav-history-btn ${isFavorite(entry.id) ? 'fav-active' : ''}" data-id="${entry.id}" title="Favorite">⭐</button>
+          <button class="icon-btn copy-history-btn" data-prompt="${encodeURIComponent(entry.prompt)}" title="Copy">📋</button>
+          <button class="icon-btn del-history-btn" data-id="${entry.id}" title="Delete">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+historyList.addEventListener('click', e => {
+  const copyBtn = e.target.closest('.copy-history-btn');
+  if (copyBtn) {
+    copyToClipboard(decodeURIComponent(copyBtn.dataset.prompt));
+    state.stats.copied++;
+    updateStats();
+    return;
+  }
+
+  const favBtn2 = e.target.closest('.fav-history-btn');
+  if (favBtn2) {
+    const id = parseInt(favBtn2.dataset.id);
+    const entry = state.history.find(h => h.id === id);
+    if (entry) toggleFavorite(entry);
+    return;
+  }
+
+  const delBtn = e.target.closest('.del-history-btn');
+  if (delBtn) {
+    const id = parseInt(delBtn.dataset.id);
+    state.history = state.history.filter(h => h.id !== id);
+    renderHistory();
+    return;
+  }
+
+  const item = e.target.closest('.history-item');
+  if (item) {
+    const id = parseInt(item.dataset.id);
+    const entry = state.history.find(h => h.id === id);
+    if (entry) loadPrompt(entry.prompt);
+  }
+});
+
+function loadPrompt(prompt) {
+  state.currentPrompt = prompt;
+  outputPlaceholder.style.display = 'none';
+  outputText.style.display = 'inline';
+  outputText.textContent = prompt;
+  outputBox.classList.add('has-content');
+  charCount.textContent = prompt.length;
+  wordCount.textContent = prompt.split(/\s+/).filter(Boolean).length;
+  kwCount.textContent = extractKeywords(prompt).length;
+  counters.style.display = 'flex';
+  actionRow.style.display = 'grid';
+  renderKeywordTags(prompt);
+  showToast('Prompt loaded from history', 'info');
+}
+
+// ─── Favorites ───────────────────────────────────────────────
+function isFavorite(id) {
+  return state.favorites.some(f => f.id === id);
+}
+
+function toggleFavorite(entry) {
+  if (isFavorite(entry.id)) {
+    state.favorites = state.favorites.filter(f => f.id !== entry.id);
+    state.stats.favorites = Math.max(0, state.stats.favorites - 1);
+    showToast('Removed from favorites', 'info');
+  } else {
+    state.favorites.unshift({ ...entry });
+    state.stats.favorites++;
+    showToast('Saved to favorites ⭐', 'success');
+  }
+  updateStats();
+  renderHistory();
+  renderFavorites();
+  document.getElementById('statFavorites').textContent = state.stats.favorites;
+}
+
+function renderFavorites() {
+  if (state.favorites.length === 0) {
+    favList.innerHTML = '<div class="empty-state"><div class="empty-icon">⭐</div>No favorites saved yet</div>';
+    return;
+  }
+
+  favList.innerHTML = state.favorites.map(entry => `
+    <div class="fav-item" data-id="${entry.id}">
+      <div class="fav-preview">${entry.prompt}</div>
+      <div class="fav-meta">
+        <span class="fav-time">${entry.date} ${entry.time}</span>
+        <div class="history-actions">
+          <button class="icon-btn copy-history-btn" data-prompt="${encodeURIComponent(entry.prompt)}" title="Copy">📋</button>
+          <button class="icon-btn del-fav-btn" data-id="${entry.id}" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+favList.addEventListener('click', e => {
+  const copyBtn = e.target.closest('.copy-history-btn');
+  if (copyBtn) {
+    copyToClipboard(decodeURIComponent(copyBtn.dataset.prompt));
+    state.stats.copied++;
+    updateStats();
+    return;
+  }
+
+  const delBtn = e.target.closest('.del-fav-btn');
+  if (delBtn) {
+    const id = parseInt(delBtn.dataset.id);
+    state.favorites = state.favorites.filter(f => f.id !== id);
+    state.stats.favorites = Math.max(0, state.stats.favorites - 1);
+    updateStats();
+    renderFavorites();
+    showToast('Removed from favorites', 'info');
+    return;
+  }
+
+  const item = e.target.closest('.fav-item');
+  if (item) {
+    const id = parseInt(item.dataset.id);
+    const entry = state.favorites.find(f => f.id === id);
+    if (entry) loadPrompt(entry.prompt);
+  }
+});
+
+// ─── Action Buttons ──────────────────────────────────────────
+document.getElementById('copyPromptBtn').addEventListener('click', () => {
+  if (!state.currentPrompt) return;
+  copyToClipboard(state.currentPrompt);
+  state.stats.copied++;
+  updateStats();
+});
+
+document.getElementById('copyAllBtn').addEventListener('click', () => {
+  if (!state.currentPrompt) return;
+  const meta = `[VectorForge AI — Adobe Stock Prompt]\n${'─'.repeat(50)}\n${state.currentPrompt}\n${'─'.repeat(50)}\nGenerated: ${new Date().toLocaleString()}`;
+  copyToClipboard(meta);
+  state.stats.copied++;
+  updateStats();
+  showToast('Full prompt with metadata copied!', 'success');
+});
+
+document.getElementById('favBtn').addEventListener('click', () => {
+  if (!state.currentPrompt) return;
+  const entry = {
+    id: Date.now(),
+    prompt: state.currentPrompt,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: new Date().toLocaleDateString()
+  };
+  state.favorites.unshift(entry);
+  state.stats.favorites++;
+  updateStats();
+  renderFavorites();
+  showToast('Saved to favorites ⭐', 'success');
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  state.currentPrompt = '';
+  outputText.textContent = '';
+  outputText.style.display = 'none';
+  outputPlaceholder.style.display = 'block';
+  outputBox.classList.remove('has-content');
+  counters.style.display = 'none';
+  actionRow.style.display = 'none';
+  keywordTags.innerHTML = '';
+  showToast('Cleared', 'info');
+});
+
+// ─── Export ──────────────────────────────────────────────────
+document.getElementById('exportHistoryBtn').addEventListener('click', () => {
+  if (state.history.length === 0) { showToast('No history to export', 'error'); return; }
+  const content = state.history.map((h, i) =>
+    `[${i+1}] ${h.date} ${h.time}\n${h.prompt}\n`
+  ).join('\n' + '─'.repeat(60) + '\n\n');
+  downloadTxt('vectorforge-history.txt', `VectorForge AI — Prompt History\nExported: ${new Date().toLocaleString()}\n${'═'.repeat(60)}\n\n${content}`);
+  state.stats.exported++;
+  updateStats();
+  showToast('History exported!', 'success');
+});
+
+document.getElementById('exportFavBtn').addEventListener('click', () => {
+  if (state.favorites.length === 0) { showToast('No favorites to export', 'error'); return; }
+  const content = state.favorites.map((h, i) =>
+    `[${i+1}] ${h.date} ${h.time}\n${h.prompt}\n`
+  ).join('\n' + '─'.repeat(60) + '\n\n');
+  downloadTxt('vectorforge-favorites.txt', `VectorForge AI — Favorite Prompts\nExported: ${new Date().toLocaleString()}\n${'═'.repeat(60)}\n\n${content}`);
+  state.stats.exported++;
+  updateStats();
+  showToast('Favorites exported!', 'success');
+});
+
+// ─── Utils ───────────────────────────────────────────────────
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied!', 'success');
+  }
+}
+
+function downloadTxt(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function updateStats() {
+  document.getElementById('statGenerated').textContent = state.stats.generated;
+  document.getElementById('statFavorites').textContent = state.stats.favorites;
+  document.getElementById('statCopied').textContent = state.stats.copied;
+  document.getElementById('statExported').textContent = state.stats.exported;
+}
+
+// ─── Toast ───────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<div class="toast-dot"></div><span>${msg}</span>`;
+  toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 2800);
+}
+
+// ─── Keyboard Shortcut ───────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    generateBtn.click();
+  }
+});
+
+// ─── Init ────────────────────────────────────────────────────
+// Pre-select defaults
+document.querySelector('#styleGrid .option-chip[data-val="flat vector"]').classList.add('selected');
+state.selectedStyle = 'flat vector';
+document.querySelector('.color-chip[data-color="blue"]').classList.add('selected');
+state.selectedColor = 'blue';
+document.querySelector('#bgGrid .option-chip[data-val="abstract background"]').classList.add('selected');
+state.selectedBg = 'abstract background';
+
+// Keyboard hint
+subjectInput.placeholder = 'e.g. minimalist coffee shop, futuristic city skyline… (Ctrl+Enter to generate)';
+</script>
+</body>
+</html>
